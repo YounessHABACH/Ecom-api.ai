@@ -7,7 +7,7 @@
 - MySQL
 
 ## Package Structure
-Base package: `com.example.ecommerce`
+Base package: `com.ynshb.ecom`
 
 Sub-packages:
 - `controller`
