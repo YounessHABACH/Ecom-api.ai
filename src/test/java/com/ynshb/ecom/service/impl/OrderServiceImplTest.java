@@ -144,7 +144,8 @@ class OrderServiceImplTest {
     }
 
     @ParameterizedTest(name = "{0} -> {1}")
-    @CsvSource({"PENDING, SHIPPED", "SHIPPED, CANCELLED", "DELIVERED, CANCELLED", "CANCELLED, PENDING", "REFUNDED, CONFIRMED"})
+    @CsvSource({"PENDING, SHIPPED", "SHIPPED, CANCELLED", "DELIVERED, CANCELLED", "CANCELLED, CANCELLED",
+            "CANCELLED, PENDING", "REFUNDED, CONFIRMED"})
     void should_throwBusinessRule_when_transitionIsNotAllowed(OrderStatus from, OrderStatus to) {
         // Arrange
         Order order = orderIn(from, PaymentStatus.PENDING);
