@@ -33,4 +33,22 @@ public interface CategoryRepository extends JpaRepository<Category, Long> {
      * @return {@code true} if a category with this slug exists
      */
     boolean existsBySlug(String slug);
+
+    /**
+     * Checks whether another category already uses this name.
+     *
+     * @param name the name to check
+     * @param id   the id of the category being updated, excluded from the check
+     * @return {@code true} if a different category has this name
+     */
+    boolean existsByNameAndIdNot(String name, Long id);
+
+    /**
+     * Checks whether another category already uses this slug.
+     *
+     * @param slug the slug to check
+     * @param id   the id of the category being updated, excluded from the check
+     * @return {@code true} if a different category has this slug
+     */
+    boolean existsBySlugAndIdNot(String slug, Long id);
 }

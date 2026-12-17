@@ -125,6 +125,17 @@ public class Order {
     }
 
     /**
+     * Recalculates every item subtotal and sets the total amount to their sum.
+     * Call it after changing items, before the order is saved or its total is read.
+     */
+    public void recalculateTotal() {
+        items.forEach(OrderItem::calculateSubtotal);
+        totalAmount = items.stream()
+                .map(OrderItem::getSubtotal)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+
+    /**
      * Generates the order number before the first insert, unless one was already set.
      * Format: {@code ORD-} followed by 8 uppercase characters taken from a random UUID.
      */

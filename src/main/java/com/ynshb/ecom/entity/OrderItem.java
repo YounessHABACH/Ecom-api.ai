@@ -61,7 +61,7 @@ public class OrderItem {
      */
     @PrePersist
     @PreUpdate
-    void calculateSubtotal() {
+    public void calculateSubtotal() {
         if (unitPrice == null || quantity == null) {
             return;
         }

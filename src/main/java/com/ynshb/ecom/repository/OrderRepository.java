@@ -43,12 +43,29 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
     Page<Order> findByCustomerId(Long customerId, Pageable pageable);
 
     /**
-     * Lists orders in a given status, with their customer.
+     * Lists orders in a given status, without their items.
      *
      * @param status   the order status to filter on
      * @param pageable page number, size and sort
      * @return one page of orders in that status
      */
-    @EntityGraph(attributePaths = "customer")
     Page<Order> findByStatus(OrderStatus status, Pageable pageable);
+
+    /**
+     * Lists the orders of one customer in a given status, without their items.
+     *
+     * @param customerId the customer id
+     * @param status     the order status to filter on
+     * @param pageable   page number, size and sort
+     * @return one page of matching orders
+     */
+    Page<Order> findByCustomerIdAndStatus(Long customerId, OrderStatus status, Pageable pageable);
+
+    /**
+     * Checks whether a customer has placed any order.
+     *
+     * @param customerId the customer id
+     * @return {@code true} if the customer has at least one order
+     */
+    boolean existsByCustomerId(Long customerId);
 }

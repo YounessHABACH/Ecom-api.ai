@@ -25,4 +25,13 @@ public interface CustomerRepository extends JpaRepository<Customer, Long> {
      * @return {@code true} if a customer with this email exists
      */
     boolean existsByEmail(String email);
+
+    /**
+     * Checks whether another customer already uses this email address.
+     *
+     * @param email the email address to check
+     * @param id    the id of the customer being updated, excluded from the check
+     * @return {@code true} if a different customer has this email
+     */
+    boolean existsByEmailAndIdNot(String email, Long id);
 }
