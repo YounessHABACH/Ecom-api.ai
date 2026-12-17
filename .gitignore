@@ -72,3 +72,6 @@ CLAUDE.local.md
 
 ### macOS ###
 .DS_Store
+
+### Docker local data ###
+.docker/
