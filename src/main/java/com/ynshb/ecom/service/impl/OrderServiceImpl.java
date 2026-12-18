@@ -25,6 +25,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -38,6 +39,8 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class OrderServiceImpl implements OrderService {
+
+    private static final int LOW_STOCK_THRESHOLD = 10;
 
     private final OrderRepository orderRepository;
     private final CustomerRepository customerRepository;
@@ -56,6 +59,7 @@ public class OrderServiceImpl implements OrderService {
         Customer customer = customerRepository.findById(request.getCustomerId())
                 .orElseThrow(() -> new ResourceNotFoundException("Customer", request.getCustomerId()));
         Map<Long, Product> products = stockService.reserve(quantitiesByProductId);
+        warnAboutLowStock(products.values());
 
         Order order = orderMapper.toEntity(request);
         order.setCustomer(customer);
@@ -123,6 +127,18 @@ public class OrderServiceImpl implements OrderService {
         order.setStatus(target);
         log.info("Order {} moved from {} to {}", order.getOrderNumber(), current, target);
         return orderMapper.toResponse(order);
+    }
+
+    /**
+     * Logs a warning for every product with fewer than {@value #LOW_STOCK_THRESHOLD} units left. Never blocks the order.
+     *
+     * @param products the ordered products, with their stock already reduced
+     */
+    private static void warnAboutLowStock(Collection<Product> products) {
+        products.stream()
+                .filter(product -> product.getStockQuantity() < LOW_STOCK_THRESHOLD)
+                .forEach(product -> log.warn("Low stock alert: {} has {} units left",
+                        product.getName(), product.getStockQuantity()));
     }
 
     /**
