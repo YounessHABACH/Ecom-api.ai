@@ -175,6 +175,21 @@ paths:
         '409': { $ref: '#/components/responses/Conflict' }
         '500': { $ref: '#/components/responses/InternalError' }
 
+  /api/v1/products/count:
+    get:
+      tags: [Products]
+      operationId: countProducts
+      summary: Count products
+      description: Counts all products, including deactivated ones.
+      responses:
+        '200':
+          description: The total number of products
+          content:
+            application/json:
+              schema: { type: integer, format: int64, minimum: 0 }
+              example: 42
+        '500': { $ref: '#/components/responses/InternalError' }
+
   /api/v1/products/{id}:
     parameters:
       - $ref: '#/components/parameters/Id'
