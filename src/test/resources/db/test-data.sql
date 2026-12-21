@@ -73,3 +73,13 @@ INSERT INTO payments (id, order_id, payment_method, payment_status, amount, crea
 (103, 103, 'WALLET',      'COMPLETED', 24.99, NOW()),
 (104, 104, 'NET_BANKING', 'COMPLETED', 24.99, NOW()),
 (105, 105, 'CREDIT_CARD', 'REFUNDED',  79.99, NOW());
+
+-- -----------------------------------------------------------------------------
+-- Reviews: Alice reviewed the Mouse twice (delivered to her by order 104)
+--   100  older, 4 stars
+--   101  newer, 5 stars
+-- The Keyboard has no reviews, and Alice may not review it: it was never delivered.
+-- -----------------------------------------------------------------------------
+INSERT INTO reviews (id, product_id, customer_id, rating, comment, created_at) VALUES
+(100, 100, 100, 4, 'Good mouse, a bit small',        '2026-01-10 09:00:00'),
+(101, 100, 100, 5, 'Still working great months on',  '2026-06-15 18:30:00');

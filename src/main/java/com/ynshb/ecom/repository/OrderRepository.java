@@ -68,4 +68,14 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
      * @return {@code true} if the customer has at least one order
      */
     boolean existsByCustomerId(Long customerId);
+
+    /**
+     * Checks whether a customer has an order in a given status that contains a product.
+     *
+     * @param customerId the customer id
+     * @param status     the order status to look for
+     * @param productId  the product id
+     * @return {@code true} if at least one such order exists
+     */
+    boolean existsByCustomerIdAndStatusAndItemsProductId(Long customerId, OrderStatus status, Long productId);
 }
