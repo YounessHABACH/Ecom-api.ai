@@ -12,6 +12,8 @@ import com.ynshb.ecom.testsupport.MySqlTestContainer;
 import lombok.RequiredArgsConstructor;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
 import org.springframework.boot.jpa.test.autoconfigure.TestEntityManager;
@@ -324,6 +326,23 @@ class OrderRepositoryTest {
 
         // Assert
         assertThat(new boolean[]{aliceHasOrders, bobHasOrders}).containsExactly(true, false);
+    }
+
+    @ParameterizedTest(name = "customer {0}, product {1} -> {2}")
+    @CsvSource({
+            "100, 100, true",   // Alice received the Mouse
+            "100, 101, false",  // Alice ordered the Keyboard but never received it
+            "101, 100, false"   // Bob never ordered
+    })
+    void should_findDeliveredProduct_only_when_customerReceivedIt(Long customerId, Long productId, boolean expected) {
+        // Arrange
+        OrderStatus status = OrderStatus.DELIVERED;
+
+        // Act
+        boolean delivered = orderRepository.existsByCustomerIdAndStatusAndItemsProductId(customerId, status, productId);
+
+        // Assert
+        assertThat(delivered).isEqualTo(expected);
     }
 
     private Order newOrder() {

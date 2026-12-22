@@ -5,6 +5,7 @@ import com.ynshb.ecom.service.CustomerService;
 import com.ynshb.ecom.service.OrderService;
 import com.ynshb.ecom.service.PaymentService;
 import com.ynshb.ecom.service.ProductService;
+import com.ynshb.ecom.service.ReviewService;
 import lombok.RequiredArgsConstructor;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -48,6 +49,8 @@ class OpenApiSpecTest {
     private OrderService orderService;
     @MockitoBean
     private PaymentService paymentService;
+    @MockitoBean
+    private ReviewService reviewService;
 
     @Test
     void should_documentExactlyTheImplementedOperations_when_specIsCompared() throws IOException {

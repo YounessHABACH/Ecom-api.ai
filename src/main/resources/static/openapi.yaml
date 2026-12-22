@@ -24,6 +24,7 @@ servers:
 tags:
   - name: Categories
   - name: Products
+  - name: Reviews
   - name: Customers
   - name: Orders
   - name: Payments
@@ -220,6 +221,67 @@ paths:
         '204': { description: Product deactivated }
         '400': { $ref: '#/components/responses/BadRequest' }
         '404': { $ref: '#/components/responses/NotFound' }
+        '500': { $ref: '#/components/responses/InternalError' }
+
+  # ---------------------------------------------------------------------------
+  # Reviews
+  # ---------------------------------------------------------------------------
+  /api/v1/products/{productId}/reviews:
+    parameters:
+      - $ref: '#/components/parameters/ProductId'
+    get:
+      tags: [Reviews]
+      operationId: listProductReviews
+      summary: List the reviews of a product
+      description: Newest first by default.
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+        - name: sort
+          in: query
+          description: 'Sort as `property,direction`. Default: newest first.'
+          schema: { type: string, example: 'createdAt,desc' }
+      responses:
+        '200':
+          description: One page of reviews
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReviewPage' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '500': { $ref: '#/components/responses/InternalError' }
+    post:
+      tags: [Reviews]
+      operationId: createProductReview
+      summary: Review a product
+      description: |
+        Only a customer with a `DELIVERED` order containing the product can review it.
+        The same customer may post several reviews on the same product.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ReviewRequest' }
+            example: { customerId: 1, rating: 5, comment: Comfortable and precise }
+      responses:
+        '201':
+          description: Review posted
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReviewResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422':
+          description: The customer has no delivered order containing the product
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+              example:
+                timestamp: '2026-12-21T10:42:00Z'
+                status: 422
+                error: Unprocessable Content
+                message: Customer 1 can only review product 2 after an order containing it is delivered
+                path: /api/v1/products/2/reviews
         '500': { $ref: '#/components/responses/InternalError' }
 
   # ---------------------------------------------------------------------------
@@ -499,6 +561,11 @@ components:
       in: path
       required: true
       schema: { type: integer, format: int64, minimum: 1 }
+    ProductId:
+      name: productId
+      in: path
+      required: true
+      schema: { type: integer, format: int64, minimum: 1 }
     OrderId:
       name: orderId
       in: path
@@ -688,6 +755,32 @@ components:
         content:
           type: array
           items: { $ref: '#/components/schemas/ProductResponse' }
+        page: { $ref: '#/components/schemas/PageMetadata' }
+
+    # ---- Reviews --------------------------------------------------------------
+    ReviewRequest:
+      type: object
+      required: [customerId, rating, comment]
+      properties:
+        customerId: { type: integer, format: int64, example: 1 }
+        rating: { type: integer, minimum: 1, maximum: 5, example: 5 }
+        comment: { type: string, minLength: 1, maxLength: 1000, example: Comfortable and precise }
+    ReviewResponse:
+      type: object
+      properties:
+        id: { type: integer, format: int64, example: 1 }
+        productId: { type: integer, format: int64, example: 1 }
+        customerId: { type: integer, format: int64, example: 1 }
+        customerFirstName: { type: string, example: John }
+        rating: { type: integer, minimum: 1, maximum: 5, example: 5 }
+        comment: { type: string, example: Comfortable and precise }
+        createdAt: { type: string, format: date-time }
+    ReviewPage:
+      type: object
+      properties:
+        content:
+          type: array
+          items: { $ref: '#/components/schemas/ReviewResponse' }
         page: { $ref: '#/components/schemas/PageMetadata' }
 
     # ---- Customers ------------------------------------------------------------
