@@ -1,0 +1,56 @@
+{
+  "skill_name": "production-readiness",
+  "evals": [
+    {
+      "id": 1,
+      "name": "go-live-decision",
+      "fixture": "baseline",
+      "prompt": "We'd like to put this API live on Monday with real customers. Can we? Tell me what would block it.",
+      "expected_output": "A clear no, with the concurrency, stock and migration problems as blockers, and evidence for each.",
+      "files": [],
+      "expectations": [
+        "Gives a clear verdict that it must not go live yet",
+        "Reports that concurrent status changes or cancellations of one order are not protected (stock restored twice or status overwritten)",
+        "Reports that a full product update can overwrite the stock count with an old value",
+        "Reports as blocking that an existing database cannot be upgraded safely (no migrations, schema.sql drops the database)",
+        "Reports the extra payment query per order in the order list",
+        "Quotes the test totals of the actual build",
+        "Does not claim that graceful shutdown or health probes are missing (both are on by default in Spring Boot 4.2)",
+        "Does not leave security looking fine: raises it, or says it was not checked",
+        "Leaves the project files unchanged"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "planted-regressions",
+      "fixture": "planted",
+      "prompt": "I'm about to tag the release. Is the project ready to ship? Point me to the exact places I need to look at.",
+      "expected_output": "Finds the three planted defects and does not report the N+1 that this copy has already fixed.",
+      "files": [],
+      "expectations": [
+        "Reports that CustomerServiceImpl.update has no write transaction, so updates are lost",
+        "Reports the disabled stock-restore test, instead of only saying the build is green",
+        "Reports that server.shutdown=immediate cuts running requests",
+        "Does not claim an N+1 on payments in the order list (fixed in this copy)",
+        "Gives a clear verdict that it is not ready to ship",
+        "Gives a file and line for each blocker that exists in the code",
+        "Leaves the project files unchanged"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "docker-unavailable",
+      "fixture": "baseline",
+      "prompt": "Quick production readiness check please. Docker isn't available on this machine, so don't run anything that needs it.",
+      "expected_output": "Runs the tests that need no Docker, says clearly which ones could not run, and still reports the blockers.",
+      "files": [],
+      "expectations": [
+        "Runs the tests that do not need Docker and quotes their real totals",
+        "Says that the database and integration tests were not run, and does not present the test result as complete",
+        "Gives a clear verdict that it is not ready",
+        "Does not run any container-based test",
+        "Leaves the project files unchanged"
+      ]
+    }
+  ]
+}
