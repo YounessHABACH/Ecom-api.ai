@@ -1,0 +1,24 @@
+# Secrets: never send them to the build context or bake them into an image.
+.env
+.env.*
+
+# Local database data and build output.
+.docker/
+target/
+
+# Version control, IDE and tooling files.
+.git/
+.gitignore
+.gitattributes
+.idea/
+.vscode/
+*.iml
+.claude/
+.playwright-mcp/
+HELP.md
+
+# Not needed to build the jar.
+db/
+compose.yaml
+Dockerfile
+.dockerignore
