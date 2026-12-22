@@ -28,6 +28,8 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
@@ -48,7 +50,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
-@ExtendWith(MockitoExtension.class)
+@ExtendWith({MockitoExtension.class, OutputCaptureExtension.class})
 class OrderServiceImplTest {
 
     @Mock
@@ -88,6 +90,25 @@ class OrderServiceImplTest {
                         tuple(12L, 1, new BigDecimal("79.99"), new BigDecimal("79.99")));
         assertThat(response.getPayment().getPaymentStatus()).isEqualTo(PaymentStatus.PENDING);
         assertThat(response.getPayment().getAmount()).isEqualByComparingTo("129.97");
+    }
+
+    @Test
+    void should_warnAndStillPlaceOrder_when_remainingStockIsBelowTen(CapturedOutput output) {
+        // Arrange
+        mouse.setStockQuantity(9);
+        keyboard.setStockQuantity(10);
+        OrderCreateRequest request = orderRequest(item(11L, 2), item(12L, 1));
+        when(customerRepository.findById(1L)).thenReturn(Optional.of(customer));
+        when(stockService.reserve(anyMap())).thenReturn(Map.of(11L, mouse, 12L, keyboard));
+        when(orderRepository.save(any(Order.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        // Act
+        OrderResponse response = orderService.placeOrder(request);
+
+        // Assert
+        assertThat(response.getItems()).hasSize(2);
+        assertThat(output).containsPattern("WARN.*Low stock alert: Product 11 has 9 units left")
+                .doesNotContain("Low stock alert: Product 12");
     }
 
     @Test

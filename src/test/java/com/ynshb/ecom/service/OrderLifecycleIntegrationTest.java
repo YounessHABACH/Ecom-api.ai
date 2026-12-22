@@ -12,7 +12,10 @@ import com.ynshb.ecom.testsupport.MySqlTestContainer;
 import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.boot.testcontainers.context.ImportTestcontainers;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -28,6 +31,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 @SpringBootTest
 @Transactional
 @ImportTestcontainers(MySqlTestContainer.class)
+@ExtendWith(OutputCaptureExtension.class)
 @RequiredArgsConstructor
 class OrderLifecycleIntegrationTest {
 
@@ -59,6 +63,18 @@ class OrderLifecycleIntegrationTest {
         assertThat(order.getTotalAmount()).isEqualByComparingTo("289.95");
         assertThat(stockOf(MOUSE_ID)).isEqualTo(8);
         assertThat(stockOf(KEYBOARD_ID)).isZero();
+    }
+
+    @Test
+    void should_logRemainingStock_when_orderLeavesFewUnits(CapturedOutput output) {
+        // Arrange
+        OrderCreateRequest request = orderRequest(item(MOUSE_ID, 2));
+
+        // Act
+        orderService.placeOrder(request);
+
+        // Assert
+        assertThat(output).contains("Low stock alert: Test Mouse has 8 units left");
     }
 
     @Test
